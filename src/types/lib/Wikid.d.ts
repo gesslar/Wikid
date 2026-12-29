@@ -1,4 +1,28 @@
+/**
+ * Wikid - MediaWiki API Client for Bot Operations
+ *
+ * A comprehensive MediaWiki client that handles authentication,
+ * session management, and API interactions for bot operations.
+ *
+ * @example
+ * ```javascript
+ * const wikid = new Wikid({
+ *   baseUrl: "https://wiki.example.com",
+ *   botUsername: "MyBot",
+ *   botPassword: "password123",
+ *   private: false
+ * })
+ *
+ * await wikid.login()
+ * const response = await wikid.post("api.php", {
+ *   action: "edit",
+ *   title: "Test Page",
+ *   text: "Hello World"
+ * })
+ * ```
+ */
 export default class Wikid {
+    #private;
     /**
      * Create a new Wikid instance
      *
@@ -25,6 +49,45 @@ export default class Wikid {
         error?: Error;
     }>;
     /**
+     * Get or fetch a token of specified type
+     *
+     * @param {string} [type] - Token type (login, watch, patrol, etc.) Defaults to csrf
+     * @param {boolean} [useOverride] - Whether to use login check override
+     * @private
+     * @returns {Promise<string>} Token value
+     */
+    private #getToken;
+    /**
+     * Retrieve login token from MediaWiki API
+     *
+     * @private
+     * @returns {Promise<string>} Login token
+     */
+    private #getLoginToken;
+    /**
+     * Retrieve CSRF token for editing operations
+     *
+     * @private
+     * @returns {Promise<string>} CSRF token
+     */
+    private #getCsrfToken;
+    /**
+     * Validate required configuration before operations
+     *
+     * @param {symbol} [override] - Internal override for token fetch
+     * @private
+     * @throws {Error} When required configuration is missing
+     */
+    private #validate;
+    /**
+     * Validate authentication state before authenticated operations
+     *
+     * @param {symbol} [override] - Internal override for token fetch
+     * @private
+     * @throws {Error} When not properly authenticated
+     */
+    private #validateAfterLogin;
+    /**
      * Clear authentication state and logout
      */
     logout(): void;
@@ -47,6 +110,19 @@ export default class Wikid {
      * @throws {Error} When request fails
      */
     get(path: string, params?: object, override?: symbol): Promise<object>;
-    #private;
+    /**
+     * Update cookie store from response headers
+     *
+     * @private
+     * @param {string|Array<string>} setCookieHeaders - Set-Cookie header value(s) from response
+     */
+    private #updateCookies;
+    /**
+     * Get request headers including authentication cookies
+     *
+     * @private
+     * @returns {Headers} Headers object with cookies
+     */
+    private #getCookieHeader;
 }
 //# sourceMappingURL=Wikid.d.ts.map
